@@ -18,7 +18,10 @@ import (
 // FrontMatter holds front matter metadata.
 type FrontMatter struct {
 	Title       string
+	Description string
 	PublishedAt time.Time
+	Image       string
+	ImageAlt    string
 }
 
 // Parse parses the markdown file in source, and renders HTML to dest.
@@ -67,6 +70,18 @@ func Parse(dest io.Writer, fm *FrontMatter, source io.Reader) error {
 func buildFrontMatter(fm *FrontMatter, metadata map[string]any) error {
 	if s, ok := metadata["title"].(string); ok {
 		fm.Title = s
+	}
+
+	if s, ok := metadata["description"].(string); ok {
+		fm.Description = s
+	}
+
+	if s, ok := metadata["image"].(string); ok {
+		fm.Image = s
+	}
+
+	if s, ok := metadata["image_alt"].(string); ok {
+		fm.ImageAlt = s
 	}
 
 	if t, ok := metadata["published_at"].(time.Time); ok {

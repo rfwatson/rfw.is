@@ -1,6 +1,11 @@
+---
+title: About me
+description: About Rob Watson, the author of rfw.is.
+---
+
 # About me
 
-Hello! I'm Rob&mdash;an independent software engineer specializing in Go and backend and distributed systems.
+Hello! I'm Rob, an independent software engineer specializing in Go and backend and distributed systems.
 
 I have spent twenty years as a software engineer in organisations ranging from pre-seed startups to Big Tech.
 

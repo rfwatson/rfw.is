@@ -1,5 +1,5 @@
 <ul class="posts">
 {{ range $post := .Posts }}
-<li>{{ .PublishedAt }} <a href="{{.URL}}">{{ .Title }}</a></li>
+<li>{{ .PublishedAt }} <a href="{{.Path}}">{{ .Title }}</a></li>
 {{ end }}
 </ul>

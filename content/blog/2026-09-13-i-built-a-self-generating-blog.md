@@ -1,5 +1,6 @@
 ---
 title: "Weekend project: I built a self-generating blog"
+description: "My weekend project to build a blog from scratch."
 published_at: 2026-09-13T12:00:00+02:00
 ---
 

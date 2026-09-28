@@ -19,8 +19,9 @@ import (
 
 // Generator generates a static site.
 type Generator struct {
-	fs   fs.FS
-	tmpl *template.Template
+	fs     fs.FS
+	tmpl   *template.Template
+	domain string
 }
 
 // A Site is a collection of documents.
@@ -35,13 +36,13 @@ type Document struct {
 }
 
 // New returns a new [*Generator].
-func New(f fs.FS) (*Generator, error) {
-	tmpl, err := template.New("").ParseFS(f, "blog/*.md", "layouts/*.html.tmpl")
+func New(f fs.FS, domain string) (*Generator, error) {
+	tmpl, err := template.New("").ParseFS(f, "layouts/*.html.tmpl")
 	if err != nil {
 		return nil, fmt.Errorf("parse template: %w", err)
 	}
 
-	return &Generator{fs: f, tmpl: tmpl}, nil
+	return &Generator{fs: f, tmpl: tmpl, domain: domain}, nil
 }
 
 // Generate generates the static site.
@@ -79,6 +80,15 @@ func (g *Generator) Generate(ctx context.Context) (Site, error) {
 		return nil, fmt.Errorf("generate CSS: %w", err)
 	}
 	for _, doc := range cssDocs {
+		site[doc.Path] = doc
+	}
+
+	// Images (later, extend to other static files)
+	imageDocs, err := g.copyImages(ctx)
+	if err != nil {
+		return nil, fmt.Errorf("copy images: %w", err)
+	}
+	for _, doc := range imageDocs {
 		site[doc.Path] = doc
 	}
 
@@ -169,7 +179,7 @@ func (g *Generator) generateBlogIndex(blogPosts []Document) (Document, error) {
 	type listPost struct {
 		Title       string
 		PublishedAt string
-		URL         string
+		Path        string
 	}
 
 	listPosts := make([]listPost, len(blogPosts))
@@ -177,7 +187,7 @@ func (g *Generator) generateBlogIndex(blogPosts []Document) (Document, error) {
 		listPosts[i] = listPost{
 			Title:       post.FrontMatter.Title,
 			PublishedAt: post.FrontMatter.PublishedAt.Format(dateFormatDateOnly),
-			URL:         "/" + post.Path,
+			Path:        "/" + post.Path,
 		}
 	}
 
@@ -217,10 +227,16 @@ func (g *Generator) generateHTML(md string, layoutName string, data map[string]a
 		data = make(map[string]any)
 	}
 
+	// We could just pass the entire front matter struct to templates, and avoid
+	// wiring in each field manually.
 	data["Title"] = fm.Title
+	data["Description"] = fm.Description
+	data["Image"] = fm.Image
+	data["ImageAlt"] = fm.ImageAlt
 	data["PageTitle"] = pageTitle(fm.Title)
 	data["PublishedAt"] = fm.PublishedAt.Format(dateFormatDateOnly)
-	data["URL"] = "/" + htmlPath
+	data["Path"] = "/" + htmlPath
+	data["URL"] = fmt.Sprintf("%s%s", g.domain, data["Path"])
 	data["Content"] = template.HTML(html.String())
 
 	tmpl, err := g.tmpl.Clone()
@@ -286,6 +302,47 @@ func (g *Generator) generateCSS(ctx context.Context) ([]Document, error) {
 
 		outPath := strings.Replace(filepath.Base(path), ".scss", ".css", 1)
 		docs = append(docs, Document{Content: &stdout, Path: outPath})
+
+		return nil
+	}); err != nil {
+		return nil, fmt.Errorf("walk dir: %w", err)
+	}
+
+	return docs, nil
+}
+
+func (g *Generator) copyImages(context.Context) ([]Document, error) {
+	var docs []Document
+
+	if err := fs.WalkDir(g.fs, ".", func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		if d.IsDir() {
+			return nil
+		}
+
+		if !strings.Contains(path, "static/images/") {
+			return nil
+		}
+
+		f, err := g.fs.Open(path)
+		if err != nil {
+			return fmt.Errorf("open scss file: %w", err)
+		}
+		defer f.Close() //nolint:errcheck
+
+		// For now, just reading the image into memory is fine.
+		// We could avoid this by making Content an io.ReadCloser instead, and make
+		// the caller responsible for closing it.
+		imageBytes, err := io.ReadAll(f)
+		if err != nil {
+			return fmt.Errorf("read image: %w", err)
+		}
+
+		outPath := filepath.Join("images", filepath.Base(path))
+		docs = append(docs, Document{Content: bytes.NewReader(imageBytes), Path: outPath})
 
 		return nil
 	}); err != nil {

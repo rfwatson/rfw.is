@@ -4,6 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="apple-mobile-web-app-status-bar-style" content="#ffffff">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{.PageTitle}}">
+    <meta property="og:url" content="{{.URL}}">
+    {{if .Description}}<meta property="og:description" content="{{.Description}}">{{end}}
+    {{if .Image}}<meta property="og:image" content="https://rfw.is{{.Image}}">{{end}}
+    {{if .ImageAlt}}<meta property="og:image:alt" content="{{.ImageAlt}}">{{end}}
+    {{if .Image}}<meta name="twitter:card" content="summary_large_image">{{end}}
 
     <link rel="stylesheet" type="text/css" href="/main.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">

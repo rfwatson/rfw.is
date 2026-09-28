@@ -1,6 +1,9 @@
 ---
 title: "Desperate Claude"
+description: "Claude Code gives off some desperate vibes, for a supposedly wildly successful agent."
 published_at: 2026-09-28T07:30:00+02:00
+image: /images/claude1.png
+image_alt: "Claude Code logo, from https://www.flickr.com/photos/deathhell."
 ---
 
 Considering the supposedly unstoppable growth of LLM-powered software development, Claude Code gives off some

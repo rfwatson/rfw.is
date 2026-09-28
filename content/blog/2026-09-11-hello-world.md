@@ -1,5 +1,6 @@
 ---
 title: Hello world
+description: The first ever post on rfw.is.
 published_at: 2026-09-12T12:00:00+02:00
 ---
 

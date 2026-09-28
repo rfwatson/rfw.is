@@ -1,6 +1,14 @@
 <html>
   <head>
     <title>{{.PageTitle}}</title>
+
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="{{.PageTitle}}">
+    <meta property="og:url" content="{{.URL}}">
+    {{if .Description}}<meta property="og:description" content="{{.Description}}">{{end}}
+    {{if .Image}}<meta property="og:image" content="https://rfw.is{{.Image}}">{{end}}
+    {{if .ImageAlt}}<meta property="og:image:alt" content="{{.ImageAlt}}">{{end}}
+    {{if .Image}}<meta name="twitter:card" content="summary_large_image">{{end}}
   </head>
   <body>
     {{template "layout" .}}
