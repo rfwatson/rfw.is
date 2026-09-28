@@ -19,6 +19,10 @@ Interrupted. How about Claude just... stops?
 
 > Interrupted · What should Claude do instead?
 
+Only 5 agents?
+
+> Tip: You can control how big a workflow is just by prompting. Ask for a small workflow, cap it with **"use at most 5 agents"**
+
 And then we have the constant end-of-turn nagging to "shall I do this" or "do you want me to
 do that next".
 
