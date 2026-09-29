@@ -19,9 +19,9 @@ import (
 
 // Generator generates a static site.
 type Generator struct {
-	fs     fs.FS
-	tmpl   *template.Template
-	domain string
+	fs      fs.FS
+	tmpl    *template.Template
+	baseURL string
 }
 
 // A Site is a collection of documents.
@@ -36,13 +36,13 @@ type Document struct {
 }
 
 // New returns a new [*Generator].
-func New(f fs.FS, domain string) (*Generator, error) {
+func New(f fs.FS, baseURL string) (*Generator, error) {
 	tmpl, err := template.New("").ParseFS(f, "layouts/*.html.tmpl")
 	if err != nil {
 		return nil, fmt.Errorf("parse template: %w", err)
 	}
 
-	return &Generator{fs: f, tmpl: tmpl, domain: domain}, nil
+	return &Generator{fs: f, tmpl: tmpl, baseURL: baseURL}, nil
 }
 
 // Generate generates the static site.
@@ -236,7 +236,7 @@ func (g *Generator) generateHTML(md string, layoutName string, data map[string]a
 	data["PageTitle"] = pageTitle(fm.Title)
 	data["PublishedAt"] = fm.PublishedAt.Format(dateFormatDateOnly)
 	data["Path"] = "/" + htmlPath
-	data["URL"] = fmt.Sprintf("%s%s", g.domain, data["Path"])
+	data["URL"] = fmt.Sprintf("%s%s", g.baseURL, data["Path"])
 	data["Content"] = template.HTML(html.String())
 
 	tmpl, err := g.tmpl.Clone()

@@ -16,7 +16,7 @@ import (
 var files embed.FS
 
 const destPath = "./dist/"
-const domain = "https://rfw.is"
+const baseURL = "https://rfw.is"
 
 func main() {
 	if err := run(context.Background()); err != nil {
@@ -31,7 +31,7 @@ func run(ctx context.Context) error {
 		return fmt.Errorf("sub FS: %w", err)
 	}
 
-	g, err := generator.New(subFS, domain)
+	g, err := generator.New(subFS, baseURL)
 	if err != nil {
 		return fmt.Errorf("new generator: %w", err)
 	}
